@@ -46,8 +46,9 @@ Runtime notes:
   locale data for `en_US.UTF-8`
 
 Validation:
-- all five architectures were built locally and the resulting binaries were
-  re-checked after extraction: statically linked, no `PT_INTERP`, no `NEEDED`
+- latest verified successful workflow run: `50456624006`
+- all five released `tmux` binaries were re-checked after download: statically
+  linked, no `PT_INTERP`, no `NEEDED`
 - the `x86_64` binary was smoke tested in Alpine and BusyBox containers
   (`tmux -V`, `new-session -d`, `ls`)
 
