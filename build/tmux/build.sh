@@ -90,6 +90,9 @@ if [ ! -x "${TOOLCHAIN_ROOT}/bin/${TARGET_TRIPLE}-gcc" ]; then
     extracted_dir="$(find "${BUILD_DIR}" -maxdepth 1 -mindepth 1 -type d -name "${TARGET_TRIPLE}*" | head -n 1)"
   fi
   [ -n "${extracted_dir}" ] || { echo "Unable to locate extracted toolchain"; exit 1; }
+  # The toolchain tarball contains a read-only top level directory; renaming it
+  # as a non-root user requires write permission on the directory itself.
+  chmod u+w "${extracted_dir}"
   rm -rf "${TOOLCHAIN_ROOT}"
   mv "${extracted_dir}" "${TOOLCHAIN_ROOT}"
 fi
