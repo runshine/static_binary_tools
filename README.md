@@ -5,6 +5,52 @@ static_binary_tools build
 https://github.com/util-linux/util-linux
 hexdump
 
+## tmux
+
+Source:
+- https://github.com/tmux/tmux
+- https://github.com/libevent/libevent
+- https://ftp.gnu.org/gnu/ncurses/
+
+Build entrypoints:
+- `build/tmux/build.sh`
+- `.github/workflows/build_tmux.yml`
+
+Build mode:
+- build from source with a musl cross toolchain
+  (`cross-tools/musl-cross`), so no QEMU or Docker buildx is required
+- `libevent` and `ncursesw` are built as static libraries and linked into
+  `tmux`, the release tarball contains only `bin/tmux` and the man page
+- the build script rejects binaries that still contain `PT_INTERP` or `NEEDED`
+
+Architectures:
+- `x86_64` -> `x86_64-unknown-linux-musl`
+- `aarch64` -> `aarch64-unknown-linux-musl`
+- `armhf` -> `armv7-unknown-linux-musleabihf`
+- `armel` -> `arm-unknown-linux-musleabi`
+- `riscv64` -> `riscv64-unknown-linux-musl`
+
+Local build:
+```bash
+TARGET_TRIPLE=x86_64-unknown-linux-musl OUTPUT_ARCH=x86_64 ./build/tmux/build.sh
+```
+
+Overridable versions:
+`TMUX_VERSION` (3.8a), `LIBEVENT_VERSION` (2.1.13-stable),
+`NCURSES_VERSION` (6.6), `MUSL_CROSS_VERSION` (20261001).
+
+Runtime notes:
+- terminfo entries are not bundled; the target must provide terminfo
+  (`/etc/terminfo`, `/lib/terminfo` or `/usr/share/terminfo`)
+- use a UTF-8 locale, for example `LANG=C.UTF-8`, if the target has no
+  locale data for `en_US.UTF-8`
+
+Validation:
+- all five architectures were built locally and the resulting binaries were
+  re-checked after extraction: statically linked, no `PT_INTERP`, no `NEEDED`
+- the `x86_64` binary was smoke tested in Alpine and BusyBox containers
+  (`tmux -V`, `new-session -d`, `ls`)
+
 ## wstunnel
 
 Source:

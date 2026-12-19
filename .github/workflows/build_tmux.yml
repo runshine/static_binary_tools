@@ -1,0 +1,55 @@
+name: build_tmux
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - .github/workflows/build_tmux.yml
+      - build/tmux/*
+      - build/common/*
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - build_name: x86_64
+            target_triple: x86_64-unknown-linux-musl
+          - build_name: aarch64
+            target_triple: aarch64-unknown-linux-musl
+          - build_name: armhf
+            target_triple: armv7-unknown-linux-musleabihf
+          - build_name: armel
+            target_triple: arm-unknown-linux-musleabi
+          - build_name: riscv64
+            target_triple: riscv64-unknown-linux-musl
+    env:
+      TMUX_VERSION: 3.8a
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build binary
+        run: /bin/bash build/tmux/build.sh
+        env:
+          TARGET_TRIPLE: ${{ matrix.target_triple }}
+          OUTPUT_ARCH: ${{ matrix.build_name }}
+
+      - name: Upload binary to artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: tmux-v${{ env.TMUX_VERSION }}-linux-${{ matrix.build_name }}
+          path: build/tmux/install/*.tar.gz
+
+      - name: Create Release
+        uses: ncipollo/release-action@v1
+        with:
+          tag: v1.0
+          name: "Release v1.0"
+          artifacts: "build/tmux/install/*"
+          artifactErrorsFailBuild: false
+          allowUpdates: true
+          token: ${{ secrets.GITHUB_TOKEN }}
